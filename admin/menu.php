@@ -1,4 +1,5 @@
 <?php 
+include '../config.php';
 include 'includes/header.php'; 
 
 // Tambah Menu
@@ -11,14 +12,18 @@ if(isset($_POST['tambah'])) {
     
     $stmt = $pdo->prepare("INSERT INTO menu (nama_menu, harga, stok, id_kategori, deskripsi) VALUES (?, ?, ?, ?, ?)");
     $stmt->execute([$nama, $harga, $stok, $kategori, $deskripsi]);
-    echo "<script>alert('Menu berhasil ditambahkan!'); window.location='menu.php';</script>";
+    $_SESSION['swal_success'] = 'Menu berhasil ditambahkan!';
+    header("Location: menu.php");
+    exit;
 }
 
 // Hapus Menu
 if(isset($_GET['hapus'])) {
     $id = $_GET['hapus'];
     $pdo->prepare("DELETE FROM menu WHERE id_menu = ?")->execute([$id]);
-    echo "<script>alert('Menu dihapus!'); window.location='menu.php';</script>";
+    $_SESSION['swal_success'] = 'Menu berhasil dihapus!';
+    header("Location: menu.php");
+    exit;
 }
 ?>
 

@@ -1,4 +1,5 @@
 <?php 
+include '../config.php';
 include 'includes/header.php'; 
 
 // Tambah Karyawan
@@ -10,7 +11,9 @@ if(isset($_POST['tambah_karyawan'])) {
     
     $stmt = $pdo->prepare("INSERT INTO karyawan (nama, no_hp, alamat, jabatan) VALUES (?, ?, ?, ?)");
     $stmt->execute([$nama, $no_hp, $alamat, $jabatan]);
-    echo "<script>alert('Karyawan berhasil ditambahkan!'); window.location='karyawan.php';</script>";
+    $_SESSION['swal_success'] = 'Karyawan berhasil ditambahkan!';
+    header("Location: karyawan.php");
+    exit;
 }
 ?>
 

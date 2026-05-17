@@ -1,6 +1,6 @@
 <?php 
 // ================== INCLUDE PATH YANG BENAR ==================
-include __DIR__ . '/../includes/header.php';
+include __DIR__ . '/includes/header.php';
 include __DIR__ . '/../config.php';
 
 // Cek koneksi database
@@ -8,8 +8,7 @@ if (!isset($pdo)) {
     die("❌ Error: Koneksi database tidak ditemukan!<br>
          Pastikan file config.php ada di folder utama dan sudah benar.");
 }
-?>
-?>
+
 // Proses Transaksi
 if(isset($_POST['simpan_transaksi'])) {
     $id_pelanggan = !empty($_POST['id_pelanggan']) ? $_POST['id_pelanggan'] : null;
@@ -50,15 +49,15 @@ if(isset($_POST['simpan_transaksi'])) {
     $id_pelanggan = ($id_pelanggan === '' ? null : $id_pelanggan);
     $id_karyawan = ($id_karyawan === '' ? null : $id_karyawan);
 
-    $stmt = $pdo->prepare("INSERT INTO transaksi (no_transaksi, id_pelanggan, id_karyawan, total, bayar, kembalian) VALUES (?, ?, ?, ?, ?, ?)");
+    $stmt = $pdo->prepare("INSERT INTO transaksi (id_pelanggan, id_karyawan, total) VALUES (?, ?, ?)");
     try {
-        $stmt->execute([$no_transaksi, $id_pelanggan, $id_karyawan, $total, $bayar, $kembalian]);
+        $stmt->execute([$id_pelanggan, $id_karyawan, $total]);
     } catch (PDOException $e) {
         // Tampilkan debug singkat dan hentikan eksekusi agar kita tahu nilai yang menyebabkan error
         echo "<div style='padding:10px;background:#fee;border:1px solid #f00;margin:10px;'>";
         echo "<strong>DB Error:</strong> " . htmlspecialchars($e->getMessage()) . "<br>";
         echo "<strong>Values:</strong> ";
-        echo "no_transaksi={$no_transaksi}, id_pelanggan=" . var_export($id_pelanggan, true) . ", id_karyawan=" . var_export($id_karyawan, true) . ", total={$total}, bayar={$bayar}, kembalian={$kembalian}";
+        echo "id_pelanggan=" . var_export($id_pelanggan, true) . ", id_karyawan=" . var_export($id_karyawan, true) . ", total={$total}";
         echo "</div>";
         exit;
     }
@@ -71,7 +70,7 @@ if(isset($_POST['simpan_transaksi'])) {
             $harga = $_POST['harga'][$key];
             $subtotal = $qty * $harga;
             
-            $stmt2 = $pdo->prepare("INSERT INTO detail_transaksi (id_transaksi, id_menu, qty, harga, subtotal) VALUES (?, ?, ?, ?, ?)");
+            $stmt2 = $pdo->prepare("INSERT INTO detail_transaksi (id_transaksi, id_menu, qty, harga_satuan, subtotal) VALUES (?, ?, ?, ?, ?)");
             $stmt2->execute([$id_transaksi, $id_menu, $qty, $harga, $subtotal]);
             
             // Kurangi stok
@@ -79,7 +78,9 @@ if(isset($_POST['simpan_transaksi'])) {
         }
     }
     
-    echo "<script>alert('Transaksi berhasil! No: $no_transaksi'); window.location='transaksi.php';</script>";
+    $_SESSION['swal_success'] = "Transaksi berhasil! (Total: Rp " . number_format($total) . ")";
+    header("Location: transaksi.php");
+    exit;
 }
 ?>
 
