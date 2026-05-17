@@ -1,4 +1,5 @@
 <?php 
+include '../config.php';
 include 'includes/header.php'; 
 
 if(isset($_POST['tambah_pelanggan'])) {
@@ -8,7 +9,9 @@ if(isset($_POST['tambah_pelanggan'])) {
     
     $stmt = $pdo->prepare("INSERT INTO pelanggan (nama, no_hp, alamat) VALUES (?, ?, ?)");
     $stmt->execute([$nama, $no_hp, $alamat]);
-    echo "<script>alert('Pelanggan berhasil ditambahkan!'); window.location='pelanggan.php';</script>";
+    $_SESSION['swal_success'] = 'Pelanggan berhasil ditambahkan!';
+    header("Location: pelanggan.php");
+    exit;
 }
 ?>
 
@@ -28,7 +31,7 @@ if(isset($_POST['tambah_pelanggan'])) {
     <div class="card">
         <h3>Daftar Pelanggan</h3>
         <table>
-            <tr><th>No</th><th>Nama</th><th>No HP</th><th>Alamat</th><th>Tanggal Daftar</th></tr>
+            <tr><th>No</th><th>Nama</th><th>No HP</th><th>Alamat</th></tr>
             <?php
             $stmt = $pdo->query("SELECT * FROM pelanggan ORDER BY id_pelanggan DESC");
             $no = 1;
@@ -38,7 +41,6 @@ if(isset($_POST['tambah_pelanggan'])) {
                     <td>{$row['nama']}</td>
                     <td>{$row['no_hp']}</td>
                     <td>{$row['alamat']}</td>
-                    <td>{$row['tanggal_daftar']}</td>
                 </tr>";
                 $no++;
             }
